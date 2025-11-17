@@ -1,0 +1,13 @@
+@startuml patient_appointment
+!define RECTANGLE(x) rectangle x as x
+actor "Пациент" as Patient
+rectangle "Ресепшен" as Reception
+database "Excel: Журнал записей" as ExcelJ
+actor "Врач" as Doctor
+
+Patient --> Reception : Предоставление личных данных
+Reception --> ExcelJ : Ввод записи
+ExcelJ --> Doctor : Расписание/ФИО
+Reception --> Patient : Договор/подтверждение
+
+@enduml

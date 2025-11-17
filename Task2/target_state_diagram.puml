@@ -1,0 +1,71 @@
+@startuml target_state_diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+AddElementTag("pii", $bgColor="#fff7e6", $borderColor="#ff9900", $fontColor="#333")
+AddElementTag("phi", $bgColor="#ffe6e6", $borderColor="#cc0000", $fontColor="#333")
+AddElementTag("secure", $bgColor="#e6fff2", $borderColor="#008a3d", $fontColor="#333")
+
+Person(patient, "Пациент", "Записывается, оплачивает, управляет согласиями", $tags="pii")
+Person(reception, "Сотрудник ресепшена", "Работает с записью пациентов", $tags="pii")
+Person(doctor, "Врач", "Ведёт медкарты/назначения", $tags="phi")
+Person(cashier, "Кассир", "Принимает платежи", $tags="pii")
+Person(accountant, "Бухгалтер", "Учёт платежей/отчёты")
+Person(warehouse, "Кладовщик", "Учёт ТМЦ")
+
+System_Boundary(core, "Платформа Медикаменте (To‑Be)") {
+  System(web, "Портал клиентов / Мобильное приложение", "Запись, ЛК, управление согласиями", $tags="pii")
+  System(staff, "Портал персонала", "Ресепшен/врачи/кассиры", $tags="pii,phi")
+  System(gateway, "API Gateway", "mTLS, rate‑limit, WAF", $tags="secure")
+  System(identity, "Identity & Access (Keycloak)", "OIDC/OAuth2, RBAC/ABAC", $tags="secure")
+  System(consent, "Consent & Privacy Service", "Учёт согласий, ретеншн, удаление по запросу", $tags="secure")
+  System(ehr, "EHR / Медицинские карты", "PHI: карты, назначения, результаты", $tags="phi")
+  System(appoint, "Appointments", "Расписание/запись", $tags="pii")
+  System(billing, "Billing", "Учёт оказанных услуг", $tags="pii")
+  System(pay, "Payment Gateway", "Эквайринг/ККМ-интеграция", $tags="secure")
+  System(crm, "CRM", "Профили клиентов, коммуникации", $tags="pii")
+  System(integ, "Integration Service", "API интеграций (лаборатория и др.)", $tags="secure")
+  System(kafka, "Event Bus (Kafka)", "События, аудит, CDC", $tags="secure")
+  System(vault, "Vault/KMS", "Хранение секретов и ключей", $tags="secure")
+  System(dlp, "Data Classification & DLP", "Классификация, политики, блокировка утечек", $tags="secure")
+  System(audit, "Audit & Observability", "ELK/Wazuh/VictoriaMetrics", $tags="secure")
+}
+
+System_Ext(lab, "Внешняя лаборатория", "Передача результатов анализов")
+System_Ext(extpay, "Банк/Эквайер", "Платёжные транзакции")
+System_Ext(mail, "Почтовый шлюз", "Уведомления e‑mail/SMS/voice")
+System_Ext(acc1c, "1С: Бухгалтерия (обмен)", "Фискальные отчёты")
+System_Ext(inv1c, "1С: Торговля и склад", "Учёт ТМЦ")
+
+Rel(patient, web, "Запись/оплата/ЛК (OIDC)")
+Rel(reception, staff, "Работа с записью/договорами")
+Rel(doctor, staff, "Работа с медданными (минимально необходимый доступ)")
+Rel(cashier, staff, "Платежи/чеки")
+Rel(accountant, staff, "Отчёты/проводки")
+Rel(warehouse, staff, "Учёт ТМЦ")
+
+Rel(web, gateway, "REST/GraphQL, TLS")
+Rel(staff, gateway, "mTLS внутри сети")
+Rel(gateway, identity, "OIDC/OAuth2, SSO")
+Rel(gateway, consent, "Проверка согласий/политик (PDP/PIP)")
+Rel(gateway, dlp, "Классификация/маскирование ответов")
+Rel(gateway, kafka, "Публикация событий аудита", "async")
+
+Rel(gateway, appoint, "CRUD записи")
+Rel(gateway, ehr, "Доступ к PHI через ABAC")
+Rel(gateway, billing, "Учёт услуг")
+Rel(gateway, crm, "Профили/коммуникации")
+Rel(gateway, pay, "Инициирование оплаты")
+Rel(pay, extpay, "Эквайринг, фискализация")
+Rel(billing, acc1c, "Отчёты/проводки")
+Rel(staff, inv1c, "Обмен ТМЦ")
+Rel(integ, lab, "API/FTPS, подписанные payload, mTLS")
+Rel(lab, integ, "Результаты анализов (PHI)")
+
+Rel(vault, ehr, "Ключи шифрования")
+Rel(vault, billing, "Секреты, ключи")
+Rel(vault, pay, "Секреты, ключи")
+Rel(dlp, audit, "Алёрты, инциденты")
+Rel(kafka, audit, "События аудита/безопасности")
+
+SHOW_LEGEND()
+@enduml

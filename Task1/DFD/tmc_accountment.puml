@@ -1,0 +1,12 @@
+@startuml tmc_accountment
+actor "Поставщик ТМЦ" as Supplier
+rectangle "Кладовщик" as Storekeeper
+database "1С: Торговля и склад" as 1CInv
+database "1С: Бухгалтерия" as 1CAcc
+actor "Бухгалтер" as Accountant
+
+Supplier --> Storekeeper : Накладные/акты
+Storekeeper --> 1CInv : Ввод в учёт ТМЦ
+1CInv --> 1CAcc : Обмен данными
+1CAcc --> Accountant : Отчёты/проводки
+@enduml
