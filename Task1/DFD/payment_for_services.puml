@@ -1,0 +1,14 @@
+@startuml payment_for_services
+actor "Пациент" as Patient
+rectangle "Кассир" as Cashier
+rectangle "ККМ" as KKM
+database "1С: Бухгалтерия" as 1C
+folder "Excel: Реестр оплат" as ExcelPay
+actor "Бухгалтер" as Accountant
+
+Patient --> Cashier : Оплата
+Cashier --> KKM : Пробитие чека
+KKM --> 1C : Фискальные данные
+Cashier --> ExcelPay : Дублирование платежа
+1C --> Accountant : Отчёты/проводки
+@enduml

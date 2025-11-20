@@ -1,0 +1,10 @@
+@startuml analytics
+rectangle "Аналитик BI" as Analyst
+folder "Файловый сервер: Excel" as FS
+rectangle "Локальный ноутбук" as Local
+rectangle "Почта" as Mail
+
+Analyst --> FS : Чтение Excel
+Analyst --> Local : Обработка
+Local --> Mail : Выгрузки/отчёты
+@enduml

@@ -1,0 +1,16 @@
+@startuml phi_ops
+actor "Врач" as Doctor
+folder "Excel: Журнал врача" as ExcelJDoc
+cloud "Внешняя лаборатория" as Lab
+rectangle "Почта" as Mail
+folder "Файловый сервер: Медкарты/сканы" as FS
+rectangle "Ресепшен" as Reception
+actor "Пациент" as Patient
+
+Doctor --> ExcelJDoc : Записи/назначения (PHI)
+Lab --> Mail : Результаты анализов (PDF/JPG)
+Mail --> FS : Сохранение вложений
+ExcelJDoc --> FS : Ссылки/сканы
+Reception --> Mail : Отправка результатов
+Patient --> Reception : Запрос копий
+@enduml
